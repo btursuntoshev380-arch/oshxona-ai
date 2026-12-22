@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     }
 
     // Model band bo'lsa (429/503), keyingisi sinab ko'riladi
-    const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"];
     let r, data;
     for (const model of models) {
       r = await fetch(
@@ -36,6 +36,7 @@ export default async function handler(req, res) {
             systemInstruction: {
               parts: [{ text: "Sen OSHXONA AI oshpazisan. Foydalanuvchi tilida qisqa va aniq javob ber." }],
             },
+            generationConfig: { thinkingConfig: { thinkingLevel: "low" } },
             contents: [{ role: "user", parts: [{ text: String(text) }] }],
           }),
         }
