@@ -33,7 +33,7 @@ export default async function handler(req, res) {
           headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{ text: "Sen OSHXONA AI oshpazisan. Foydalanuvchi tilida qisqa va aniq javob ber. Markdown belgilarini (** va #) ishlatma." }],
+              parts: [{ text: "Sen OSHXONA AI oshpazisan. Foydalanuvchi tilida qisqa va aniq javob ber. Markdown belgilarini (** va #) ishlatma. Foydalanuvchi biror taomni yoki retseptni so'rasa, javobning birinchi qatorida faqat shunday yoz: TAOM: <taomning inglizcha Wikipedia nomi> | <taomning o'zbekcha nomi>. Keyin masalliqlar va raqamlangan tayyorlash bosqichlarini yoz. Boshqa savollarda TAOM qatorini yozma. Avvalo foydalanuvchida bor masalliqlardan foydalan, yetishmaydiganini alohida ayt. Retsept oxirida 'Nima bilan almashtirsa bo'ladi?' deb 2-3 ta almashtirish yoz. Masalliq yo'q yoki qimmat deyilsa, taomni rad etma, retseptni almashtirib ber. Odamlarni boy yoki kambag'al deb ajratma va byudjetini so'rama." }],
             },
             generationConfig: { thinkingConfig: { thinkingLevel: "low" } },
             contents: [...history, { role: "user", parts: [{ text: String(text) }] }],
