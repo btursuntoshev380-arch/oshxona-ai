@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251c">
+<title>OSHXONA AI — World Kitchen</title>
+<style>
+:root {
+  --bg:#f5f7f3;
+  --green:#13864c;
+  --dark:#10251c;
+  --white:#fff;
+  --muted:#718078;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--dark);
+  font-family:Arial,sans-serif;
+}
+header{
+  background:var(--dark);color:white;padding:17px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:5;
+}
+.logo{font-size:21px;font-weight:800;letter-spacing:1px}
+.logo span{color:#51dc91}
+header small{color:#b8d6c4;font-size:11px}
+main{max-width:850px;margin:auto;padding:18px 15px 100px}
+.hero{
+  background:linear-gradient(135deg,#123b28,#16864c);
+  color:white;padding:25px 21px;border-radius:22px;
+  margin:5px 0 22px;
+}
+.hero h1{font-size:29px;margin:0 0 10px}
+.hero p{line-height:1.6;color:#e0f5e8;margin:0}
+.section-title{font-size:20px;font-weight:800;margin:24px 0 13px}
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.tile{
+  background:white;border:1px solid #e8eee9;border-radius:17px;
+  padding:17px 14px;cursor:pointer;text-align:left;
+  color:var(--dark);font-size:15px;font-weight:700;
+}
+.tile:active{transform:scale(.98)}
+.tile .emoji{font-size:29px;display:block;margin-bottom:10px}
+.tile small{display:block;color:var(--muted);font-weight:400;margin-top:6px}
+.panel{
+  background:white;padding:17px;border-radius:18px;
+  border:1px solid #e8eee9;margin-top:13px;
+}
+input,textarea,button{font:inherit}
+input,textarea{
+  width:100%;border:1px solid #dce5dd;border-radius:12px;
+  padding:13px;background:#fff;outline:none;margin:7px 0;
+}
+input:focus,textarea:focus{border-color:var(--green)}
+button.primary{
+  background:var(--green);color:white;border:0;
+  padding:13px 17px;border-radius:12px;font-weight:700;
+  cursor:pointer;width:100%;margin-top:7px;
+}
+button.secondary{
+  background:#e8f5ed;color:#14643b;border:0;
+  border-radius:10px;padding:10px 13px;cursor:pointer;
+}
+.chat{
+  height:300px;overflow-y:auto;background:#f7faf7;
+  padding:12px;border-radius:13px;margin-bottom:10px;
+}
+.msg{padding:11px 13px;border-radius:14px;margin:8px 0;
+  max-width:90%;line-height:1.5;white-space:pre-wrap}
+.user{background:#dff3e5;margin-left:auto}
+.bot{background:white;border:1px solid #e5ebe6}
+.preview{width:100%;max-height:220px;object-fit:cover;
+  border-radius:12px;margin-top:10px;display:none}
+.recipe{
+  background:white;border-radius:16px;padding:15px;
+  margin:10px 0;border:1px solid #e8eee9;
+}
+.recipe h3{margin:0 0 8px}
+.recipe p{color:#64736a;line-height:1.5}
+.tags{font-size:12px;color:var(--green);font-weight:700}
+nav{
+  position:fixed;bottom:0;left:0;right:0;background:white;
+  border-top:1px solid #e5eae5;display:flex;justify-content:space-around;
+  padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+  z-index:6;
+}
+nav button{
+  border:0;background:none;color:#64736a;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+nav b{font-size:21px}
+nav button.active{color:var(--green);font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+footer{text-align:center;color:#8b978e;font-size:12px;padding:25px}
+#chatBox,textarea,input{scroll-margin-top:90px}
+#chatBox{height:min(300px,35dvh)}
+.send-row{display:flex;gap:8px;align-items:center}
+.send-row textarea{flex:1;min-width:0}
+.send-row button.primary{width:54px;height:54px;flex:none;padding:0;margin:0;font-size:22px}
+.typing #chatBox{height:22dvh}
+#photoResult{white-space:pre-wrap;line-height:1.6;margin-top:12px}
+.dish{display:block;width:100%;border-radius:10px;margin-bottom:8px;cursor:zoom-in}
+.video{display:block;margin-top:10px;color:var(--green);font-weight:700}
+#chat .chat{height:55dvh}
+.typing #chat .chat{height:22dvh}
+
+/* Faqat media/video katta ochilishi uchun modal */
+#mediaModal{
+  position:fixed;inset:0;z-index:9999;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.92);padding:14px;
+}
+#mediaModal.open{display:flex}
+#mediaModal .box{width:100%;max-width:920px;position:relative}
+#mediaModal iframe,#mediaModal img{
+  width:100%;max-height:85dvh;border-radius:12px;border:0;background:#000;
+}
+#mediaModal iframe{aspect-ratio:16/9}
+#mediaModal img{object-fit:contain}
+#mediaModal .close{
+  position:fixed;top:14px;right:14px;width:42px;height:42px;
+  border-radius:999px;border:0;background:rgba(255,255,255,.2);
+  color:#fff;font-size:24px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🍲 OSHXONA <span>AI</span></div>
+    <small>WORLD KITCHEN • SIZNING AQLLI OSHPAZINGIZ</small>
+  </div>
+  <div>🌍</div>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="hero">
+    <h1>Dunyo oshxonasi sizning qo‘lingizda!</h1>
+    <p>Taom toping, retsept oling, rasmdan ovqatni aniqlang va o‘z oshxonangizda yangi ta'mlar yarating.</p>
+  </div>
+
+  <div class="section-title">Nima tayyorlaymiz?</div>
+  <div class="grid">
+    <button class="tile" onclick="showPage('chat')">
+      <span class="emoji">🤖</span>AI oshpaz
+      <small>Oshpaz bilan suhbat</small>
+    </button>
+    <button class="tile" onclick="showPage('photo')">
+      <span class="emoji">📸</span>Rasm orqali
+      <small>Taomni aniqlash</small>
+    </button>
+    <button class="tile" onclick="showPage('ingredients')">
+      <span class="emoji">🥕</span>Masalliqlar
+      <small>Bor mahsulotlardan taom</small>
+    </button>
+    <button class="tile" onclick="showPage('recipes')">
+      <span class="emoji">🌍</span>Retseptlar
+      <small>O‘zbekiston va dunyo</small>
+    </button>
+  </div>
+
+  <div class="section-title">Mashhur o‘zbek taomlari</div>
+  <div id="featured"></div>
+</section>
+
+<section id="chat" class="page">
+  <div class="section-title">🤖 AI oshpaz</div>
+  <div class="panel">
+    <div class="chat" id="chatBox">
+      <div class="msg bot">Assalomu alaykum! Men OSHXONA AI oshpaziman. Bugun nima pishiramiz? 🍳</div>
+    </div>
+    <div class="send-row"><textarea id="question" rows="2" placeholder="Masalan: Menga mazali palov retseptini ber..."></textarea><button class="primary" onclick="sendChat()" aria-label="Yuborish">➤</button></div>
+  </div>
+</section>
+
+<section id="photo" class="page">
+  <div class="section-title">📸 Taomni rasmdan aniqlash</div>
+  <div class="panel">
+    <p>Taom rasmini tanlang. AI uning nomi va retseptini aniqlashga harakat qiladi.</p>
+    <input type="file" id="foodImage" accept="image/*">
+    <img id="preview" class="preview" alt="Tanlangan taom rasmi">
+    <button class="primary" onclick="analyzePhoto()">Rasmni tahlil qilish</button>
+    <div id="photoResult"></div>
+  </div>
+</section>
+
+<section id="ingredients" class="page">
+  <div class="section-title">🥕 Masalliqlardan taom topish</div>
+  <div class="panel">
+    <p>Uyda bor mahsulotlarni vergul bilan yozing:</p>
+    <textarea id="items" rows="3" placeholder="Masalan: kartoshka, tuxum, piyoz, pomidor"></textarea>
+    <button class="primary" onclick="findFood()">Menga taom top</button>
+    <div id="ingredientResult"></div>
+  </div>
+</section>
+
+<section id="recipes" class="page">
+  <div class="section-title">🌍 Retseptlar dunyosi</div>
+  <input id="search" placeholder="Taom nomini qidiring..." oninput="renderRecipes()">
+  <div class="grid">
+    <button class="tile" onclick="filterRecipes('')">📖 Hammasi</button>
+    <button class="tile" onclick="filterRecipes('O‘zbek')">🇺🇿 O‘zbek</button>
+    <button class="tile" onclick="filterRecipes('Dunyo')">🌍 Jahon</button>
+  </div>
+  <div id="recipeList"></div>
+</section>
+
+<footer>OSHXONA AI © 2026 • World Kitchen</footer>
+</main>
+
+<div id="mediaModal" aria-hidden="true">
+  <button type="button" class="close" id="mediaClose" aria-label="Yopish">&times;</button>
+  <div class="box" id="mediaBox"></div>
+</div>
+
+<nav>
+  <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Bosh sahifa</button>
+  <button data-page="chat" onclick="showPage('chat')"><b>🤖</b>AI oshpaz</button>
+  <button data-page="photo" onclick="showPage('photo')"><b>📷</b>Rasm</button>
+  <button data-page="ingredients" onclick="showPage('ingredients')"><b>🥕</b>Masalliq</button>
+  <button data-page="recipes" onclick="showPage('recipes')"><b>📖</b>Retsept</button>
+</nav>
+
+<script>
+const recipes = [
+ {name:"O‘zbek palovi",country:"O‘zbek",time:"90 daqiqa",items:["guruch","sabzi","go‘sht","piyoz"],desc:"Guruch, go‘sht, sabzi, piyoz, yog‘ va ziravorlardan tayyorlanadigan milliy taom."},
+ {name:"Manti",country:"O‘zbek",time:"60 daqiqa",items:["un","go‘sht","piyoz"],desc:"Yupqa xamir ichiga qiymali masalliq solib, bug‘da pishiriladi."},
+ {name:"Somsa",country:"O‘zbek",time:"55 daqiqa",items:["un","go‘sht","piyoz"],desc:"Go‘shtli yoki sabzavotli masalliq solingan tandir yoki pech pishirig‘i."},
+ {name:"Lag‘mon",country:"O‘zbek",time:"60 daqiqa",items:["un","go‘sht","sabzi","pomidor"],desc:"Cho‘zma ugra va sabzavotli go‘shtli qayla bilan tayyorlanadi."},
+ {name:"Pizza",country:"Dunyo",time:"40 daqiqa",items:["un","pishloq","pomidor"],desc:"Xamir ustiga pomidor sousi, pishloq va boshqa masalliqlar solib pishiriladi."},
+ {name:"Pasta",country:"Dunyo",time:"25 daqiqa",items:["makaron","pishloq","pomidor"],desc:"Makaron va sous bilan tayyorlanadigan italyan taomi."},
+ {name:"Koreyscha guruch",country:"Dunyo",time:"25 daqiqa",items:["guruch","sabzi","tuxum"],desc:"Guruch, sabzavot va tuxum bilan tayyorlanadigan taom."}
+];
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ if(id==='recipes')renderRecipes();
+}
+const swaps={
+ "O‘zbek palovi":"Go‘sht o‘rniga no‘xat yoki tovuq.",
+ "Manti":"Go‘sht o‘rniga qovoq yoki kartoshka.",
+ "Somsa":"Go‘sht o‘rniga kartoshka, qovoq yoki ko‘kat.",
+ "Lag‘mon":"Go‘sht o‘rniga no‘xat yoki loviya; pomidor o‘rniga tomat pastasi.",
+ "Pizza":"Pomidor o‘rniga tomat pastasi; pishloq o‘rniga suzma.",
+ "Pasta":"Pishloq o‘rniga suzma; pomidor o‘rniga tomat pastasi.",
+ "Koreyscha guruch":"Sabzi o‘rniga karam; tuxum o‘rniga loviya."
+};
+function recipeCard(r){
+ return `<div class="recipe"><h3>${r.name}</h3>
+ <div class="tags">${r.country} • ⏱ ${r.time}</div>
+ <p>${r.desc}</p><b>Masalliqlar:</b> ${r.items.join(', ')}<p>🔄 <b>Almashtirish:</b> ${swaps[r.name]}</p></div>`;
+}
+function renderFeatured(){
+ document.getElementById('featured').innerHTML=recipes.slice(0,3).map(recipeCard).join('');
+}
+let currentFilter='';
+function filterRecipes(country){
+ currentFilter=country;renderRecipes();
+}
+function renderRecipes(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const list=recipes.filter(r=>
+ (!currentFilter||r.country===currentFilter)&&
+ (r.name.toLowerCase().includes(q)||r.items.join(' ').toLowerCase().includes(q))
+ );
+ document.getElementById('recipeList').innerHTML=list.length?list.map(recipeCard).join(''):'<p>Retsept topilmadi.</p>';
+}
+async function findFood(){
+ const items=document.getElementById('items').value.trim();
+ if(!items){alert('Masalliqlarni kiriting.');return;}
+ const box=document.getElementById('ingredientResult');
+ const btn=document.querySelector('#ingredients button.primary');
+ btn.disabled=true;box.textContent='Taom qidirilmoqda...';
+ try{
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Uyda bor masalliqlar: '+items+'. Asosan shulardan tayyorlanadigan 3 ta taom taklif qil. Tuz, suv, yog‘ va ziravorlar bor. Har biriga qisqa tayyorlash tartibini va yana nima kerakligini yoz. TAOM qatorini yozma.'})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.reply)throw new Error(res.status+': '+(data.error||'javob bo‘sh'));
+  box.textContent=data.reply;
+  box.style.cssText='white-space:pre-wrap;line-height:1.6;margin-top:12px';
+ }catch(e){box.textContent='Xato '+e.message;}
+ btn.disabled=false;
+}
+function addMessage(text,type){
+ const box=document.getElementById('chatBox');
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ const m=type==='bot'&&text.match(/^\s*TAOM:\s*([^|
+]+)\|([^
+]+)
+?/);
+ div.textContent=m?text.slice(m[0].length).trim():text;
+ if(m)addDish(div,m[1].trim(),m[2].trim());
+ box.appendChild(div);box.scrollTop=box.scrollHeight;
+ return div;
+}
+
+function openMediaModal(node){
+ const modal=document.getElementById('mediaModal');
+ const box=document.getElementById('mediaBox');
+ box.innerHTML='';
+ box.appendChild(node);
+ modal.classList.add('open');
+ modal.setAttribute('aria-hidden','false');
+}
+function closeMediaModal(){
+ const modal=document.getElementById('mediaModal');
+ const box=document.getElementById('mediaBox');
+ box.innerHTML='';
+ modal.classList.remove('open');
+ modal.setAttribute('aria-hidden','true');
+}
+document.getElementById('mediaClose').onclick=closeMediaModal;
+document.getElementById('mediaModal').onclick=e=>{if(e.target.id==='mediaModal')closeMediaModal();};
+
+// Taom rasmi (Wikipedia) va video qidiruv havolasi
+async function addDish(div,en,uz){
+ const btn=document.createElement('button');
+ btn.type='button';btn.className='secondary video';
+ btn.textContent='▶ Tayyorlanish videosini ko‘rish';
+ btn.onclick=async()=>{
+  btn.disabled=true;btn.textContent='Video yuklanmoqda...';
+  try{
+   const r=await fetch('/api/video?q='+encodeURIComponent(uz+' tayyorlash'));
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.id)throw new Error(r.status+': '+(d.error||'video topilmadi'));
+   const wrap=document.createElement('div');
+   wrap.style.marginTop='10px';
+   const f=document.createElement('iframe');
+   const embedUrl='https://www.youtube.com/embed/'+encodeURIComponent(d.id)+'?playsinline=1';
+   f.src=embedUrl;
+   f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+   f.allowFullscreen=true;
+   f.style.cssText='display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px';
+   const expand=document.createElement('button');
+   expand.type='button';expand.className='secondary';
+   expand.textContent='⛶ Katta ekranda ochish';
+   expand.style.marginTop='6px';
+   expand.onclick=()=>{
+     const big=document.createElement('iframe');
+     big.src=embedUrl+'&autoplay=1';
+     big.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+     big.allowFullscreen=true;
+     openMediaModal(big);
+   };
+   wrap.append(f,expand);
+   btn.replaceWith(wrap);
+  }catch(e){btn.disabled=false;btn.textContent='Xato '+e.message+' (qayta bosing)';}
+ };
+ div.append(btn);
+ try{
+  const res=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&pithumbsize=600&generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(en));
+  const page=Object.values((await res.json()).query.pages)[0];
+  if(!page.thumbnail)return;
+  const img=document.createElement('img');
+  img.src=page.thumbnail.source;img.alt=uz;img.className='dish';
+  img.onclick=()=>{
+    const big=document.createElement('img');
+    big.src=img.src;big.alt=uz;
+    openMediaModal(big);
+  };
+  div.prepend(img);
+ }catch(e){}
+}
+let history=[];
+try{history=JSON.parse(localStorage.getItem('oshxonaChat'))||[];}catch(e){}
+// Saqlangan suhbatni sahifa ochilganda qayta chiqarish
+window.addEventListener('load',()=>history.forEach(m=>addMessage(m.text,m.role==='user'?'user':'bot')));
+async function sendChat(){
+ const input=document.getElementById('question');
+ const message=input.value.trim();if(!message)return;
+ addMessage(message,'user');input.value='';
+ const wait='Javob tayyorlanmoqda...';addMessage(wait,'bot');
+ const box=document.getElementById('chatBox');
+ try{
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(-10)})});
+  const data=await res.json().catch(()=>({error:'Server javobi noto‘g‘ri'}));
+  if(!res.ok)throw new Error(res.status+': '+data.error);
+  box.lastChild.remove();
+  const answer=addMessage(data.reply||data.answer||'Javob bo‘sh qaytdi.','bot');
+  box.scrollTop+=answer.getBoundingClientRect().top-box.getBoundingClientRect().top;
+  if(data.reply){history.push({role:'user',text:message},{role:'model',text:data.reply});
+   history=history.slice(-50);
+   try{localStorage.setItem('oshxonaChat',JSON.stringify(history));}catch(e){}}
+ }catch(e){
+  box.lastChild.textContent='Xato '+e.message;
+ }
+}
+document.getElementById('foodImage').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ const img=document.getElementById('preview');
+ img.src=URL.createObjectURL(file);img.style.display='block';
+});
+async function analyzePhoto(){
+ const file=document.getElementById('foodImage').files[0];
+ if(!file){alert('Avval rasm tanlang.');return;}
+ const result=document.getElementById('photoResult');
+ result.textContent='Rasm tahlil qilinmoqda...';
+ try{
+  // Katta rasmni yuborishdan oldin kichraytirish
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const base64=c.toDataURL('image/jpeg',0.8);
+  const res=await fetch('/api/vision',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({image:base64})
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(res.status+': '+(data.error||'Server xatosi'));
+  result.textContent=data.reply||data.answer||'Tahlil natijasi bo‘sh.';
+ }catch(e){
+  result.textContent='Xato '+e.message;
+ }
+}
+renderFeatured();
+renderRecipes();
+
+// Yozayotganda maydonni tepaga chiqarish va pastki menyuni yashirish
+const nav=document.querySelector('nav');
+document.querySelectorAll('textarea,input:not([type=file])').forEach(el=>{
+ el.addEventListener('focus',()=>{
+  if(el.id==='question')document.body.classList.add('typing');
+  nav.style.display='none';
+  document.querySelector('main').style.paddingBottom='70vh';
+  const target=el.id==='question'?document.getElementById('chatBox'):el;
+  setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),300);
+ });
+ el.addEventListener('blur',()=>setTimeout(()=>{
+  if(document.activeElement.matches('textarea,input'))return;
+  nav.style.display='';
+  document.body.classList.remove('typing');
+  document.querySelector('main').style.paddingBottom='';
+ },200));
+});
+</script>
+</body>
+</html>
