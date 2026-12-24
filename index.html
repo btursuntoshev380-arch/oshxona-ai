@@ -367,6 +367,37 @@ document.querySelectorAll('textarea,input:not([type=file])').forEach(el=>{
   document.querySelector('main').style.paddingBottom='';
  },200));
 });
+<script>
+(function () {
+  async function show(q, id) {
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#000e;display:flex;flex-direction:column;justify-content:center;color:#fff;text-align:center";
+    box.innerHTML = '<button style="padding:12px;margin:12px">✕ Yopish</button><div>Yuklanmoqda...</div>';
+    box.firstChild.onclick = () => box.remove();
+    document.body.appendChild(box);
+    try {
+      if (!id) id = (await (await fetch("/api/video?q=" + encodeURIComponent(q))).json()).id;
+      box.lastChild.innerHTML = id
+        ? '<iframe style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube.com/embed/' + encodeURIComponent(id) + '?playsinline=1" allowfullscreen></iframe>'
+        : "Video topilmadi";
+    } catch (e) { box.lastChild.textContent = "Xato yuz berdi"; }
+  }
+  function play(url) {
+    const u = new URL(url, location.href);
+    if (!/(youtube\.com|youtu\.be)$/.test(u.hostname)) return false;
+    const q = u.searchParams.get("search_query");
+    const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+    if (!q && !id) return false;
+    show(q, id);
+    return true;
+  }
+  const oldOpen = window.open;
+  window.open = (url, ...a) => url && play(url) ? null : oldOpen.call(window, url, ...a);
+  document.addEventListener("click", e => {
+    const link = e.target.closest("a[href]");
+    if (link && play(link.href)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+})();
 </script>
 </body>
 </html>
